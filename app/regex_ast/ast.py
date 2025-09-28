@@ -7,9 +7,16 @@ class Concat(Regex):
     The individual parts must appear in sequence.
     """
 
-    def __init__(self, parts: list[Regex]):
+    def __init__(
+        self,
+        parts: list[Regex],
+        match_start: bool = False,
+        match_end: bool = False,
+    ):
         self.parts = parts
-    
+        self.match_start = match_start
+        self.match_end = match_end
+
     def add_part(self, part: Regex):
         self.parts.append(part)
 

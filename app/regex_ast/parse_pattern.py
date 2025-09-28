@@ -17,6 +17,15 @@ def parse_pattern(pattern: str) -> AST.Regex:
     while index < len(pattern):
         char = pattern[index]
 
+        if index == 0 and char == "^":
+            root_node.match_start = True
+            index += 1
+            continue
+        if index == len(pattern) - 1 and char == "$":
+            root_node.match_end = True
+            index += 1
+            continue
+        
         if char == "[":
             char_class, new_index = parse_character_group(pattern, index + 1)
             index = new_index
