@@ -1,4 +1,4 @@
-import regex_ast.ast as AST
+import app.regex_ast.ast as AST
 
 
 def parse_pattern(pattern: str) -> AST.Regex:

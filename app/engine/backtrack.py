@@ -1,4 +1,4 @@
-import regex_ast.ast as AST
+import app.regex_ast.ast as AST
 
 def backtrack_Concat_node(input_line:str, index_in_line:int, node:AST.Concat)->bool:
     current_index = index_in_line

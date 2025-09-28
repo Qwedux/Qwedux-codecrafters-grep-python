@@ -1,0 +1,1 @@
+echo -n "123" | python3 main.py -E "\d"; rc=$?; echo "exit code: $rc";
