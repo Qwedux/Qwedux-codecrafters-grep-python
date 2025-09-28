@@ -1,14 +1,19 @@
+import regex_ast.ast as AST
 import sys
-
+from regex_ast.parse_pattern import parse_pattern
+from engine.backtrack import backtrack_Concat_node
 # import pyparsing - available if you need it!
 # import lark - available if you need it!
 
 
 def match_pattern(input_line, pattern):
-    if len(pattern) == 1:
-        return pattern in input_line
-    else:
-        raise RuntimeError(f"Unhandled pattern: {pattern}")
+    root_ast_node = parse_pattern(pattern)
+
+    try:
+        assert isinstance(root_ast_node, AST.Concat)
+        return backtrack_Concat_node(input_line, 0, root_ast_node)
+    except Exception as e:
+        raise RuntimeError(f"Error matching pattern: {e}")
 
 
 def main():
