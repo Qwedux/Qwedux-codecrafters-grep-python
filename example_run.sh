@@ -1,1 +1,1 @@
-echo -n '×÷#_×%÷' | python3 main.py -E '\w'; rc=$?; echo "exit code: $rc";
+echo -n 'sally has 12 apples' | python3 -m app.main -E '\d\\d\\d apples'; rc=$?; echo "exit code: $rc";

@@ -39,6 +39,10 @@ def parse_pattern(pattern: str) -> AST.Regex:
                 backref = AST.Backref(int(next_char))
                 root_node.add_part(backref)
                 index += 2
+            elif next_char == "\\":
+                literal = AST.Literal("\\")
+                root_node.add_part(literal)
+                index += 2
         # FIXME alternate (|) is missing
         # FIXME plus (+) is missing
         # FIXME question mark (?) is missing
