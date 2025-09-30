@@ -58,6 +58,13 @@ def backtrack_Concat_node(
                     return True, final_index
                 reps += 1
             return False, current_index
+        elif isinstance(part, AST.Wildcard):
+            node_matches = backtrack_Wildcard_node(
+                input_line, current_index, part
+            )
+            current_index += 1
+            if not node_matches:
+                return False, current_index
     return True, current_index
 
 
@@ -83,8 +90,20 @@ def execute_repetitions(
             if not node_matches:
                 return False, current_index
             current_index = new_index
+        elif isinstance(node, AST.Wildcard):
+            node_matches = backtrack_Wildcard_node(line, current_index, node)
+            current_index += 1
+            if not node_matches:
+                return False, current_index
+
     return True, current_index
 
+def backtrack_Wildcard_node(
+    input_line: str, index_in_line: int, node: AST.Wildcard
+) -> bool:
+    if index_in_line >= len(input_line):
+        return False
+    return input_line[index_in_line] != "\n"
 
 def backtrack_Literal_node(
     input_line: str, index_in_line: int, node: AST.Literal
