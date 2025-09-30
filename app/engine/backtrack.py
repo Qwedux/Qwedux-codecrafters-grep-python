@@ -40,7 +40,10 @@ def backtrack_Concat_node(
                     + part_index
                     + 1,
                 )
+                # print(f"Question tried {reps} reps: {inside_matches}, {backtrack_result}, {final_index}")
                 if not inside_matches:
+                    continue
+                if node.match_end and final_index != len(input_line):
                     continue
                 if backtrack_result:
                     return True, final_index
@@ -63,6 +66,9 @@ def backtrack_Concat_node(
                 )
                 if not inside_matches:
                     return False, current_index
+                if node.match_end and final_index != len(input_line):
+                    reps += 1
+                    continue
                 if backtrack_result:
                     return True, final_index
                 reps += 1
