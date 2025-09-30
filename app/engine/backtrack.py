@@ -34,7 +34,7 @@ def backtrack_Concat_node(
                     input_line,
                     new_index,
                     node,
-                    unprocessed_part_index=part_index + 1,
+                    unprocessed_part_index=unprocessed_part_index + part_index + 1,
                 )
                 if backtrack_result:
                     return True, final_index
@@ -52,7 +52,7 @@ def backtrack_Concat_node(
                     input_line,
                     new_index,
                     node,
-                    unprocessed_part_index=part_index + 1,
+                    unprocessed_part_index=unprocessed_part_index + part_index + 1,
                 )
                 if backtrack_result:
                     return True, final_index
