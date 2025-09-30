@@ -20,6 +20,9 @@ class Concat(Regex):
     def add_part(self, part: Regex):
         self.parts.append(part)
 
+    def __repr__(self) -> str:
+        return f"Concat(parts={self.parts.__repr__()}, match_start={self.match_start}, match_end={self.match_end})"
+
 
 class Literal(Regex):
     """
@@ -28,6 +31,9 @@ class Literal(Regex):
 
     def __init__(self, char: str):
         self.char = char
+
+    def __repr__(self) -> str:
+        return f"Literal(char={self.char!r})"
 
 
 class CharClass(Regex):
@@ -39,6 +45,9 @@ class CharClass(Regex):
         self.chars = chars
         self.negated = negated
 
+    def __repr__(self) -> str:
+        return f"CharClass(chars={self.chars!r}, negated={self.negated})"
+
 
 class Alternate(Regex):
     """
@@ -47,6 +56,9 @@ class Alternate(Regex):
 
     def __init__(self, options: list[Regex]):
         self.options = options
+
+    def __repr__(self) -> str:
+        return f"Alternate(options={self.options.__repr__()})"
 
 
 class Plus(Regex):
@@ -57,6 +69,9 @@ class Plus(Regex):
     def __init__(self, inner: Regex):
         self.inner = inner
 
+    def __repr__(self) -> str:
+        return f"Plus(inner={self.inner.__repr__()})"
+
 
 class Question(Regex):
     """
@@ -65,6 +80,9 @@ class Question(Regex):
 
     def __init__(self, inner: Regex):
         self.inner = inner
+
+    def __repr__(self) -> str:
+        return f"Question(inner={self.inner.__repr__()})"
 
 
 class Wildcard(Regex):
@@ -75,14 +93,8 @@ class Wildcard(Regex):
     def __init__(self):
         pass
 
-
-class Capture(Regex):
-    """
-    Captures the inner pattern for backreferencing later.
-    """
-
-    def __init__(self, inner: Regex):
-        self.inner = inner
+    def __repr__(self) -> str:
+        return "Wildcard()"
 
 
 class Backref(Regex):
@@ -92,3 +104,6 @@ class Backref(Regex):
 
     def __init__(self, index: int):
         self.index = index
+
+    def __repr__(self) -> str:
+        return f"Backref(index={self.index})"
