@@ -9,6 +9,9 @@ def backtrack_Concat_node(
 ) -> tuple[bool, int]:
     current_index = index_in_line
     for part_index, part in enumerate(node.parts[unprocessed_part_index:]):
+        # print(
+        #     f"Backtracking Concat part {part} at index {current_index}, {input_line[current_index:]}"
+        # )
         if isinstance(part, AST.Literal):
             # print(input_line)
             # print(f"Trying to match Literal {input_line[current_index]} at index {current_index} with char {part.char}")
@@ -27,7 +30,7 @@ def backtrack_Concat_node(
                 return False, current_index
         elif isinstance(part, AST.Question):
             for reps in (0, 1):
-                backtrack_result, final_index = execute_repetitions(
+                inside_matches, backtrack_result, final_index = execute_repetitions(
                     input_line,
                     current_index,
                     part.inner,
@@ -37,6 +40,8 @@ def backtrack_Concat_node(
                     + part_index
                     + 1,
                 )
+                if not inside_matches:
+                    continue
                 if backtrack_result:
                     return True, final_index
             return False, current_index
@@ -44,20 +49,24 @@ def backtrack_Concat_node(
             # Try all possible repetitions, starting from 1
             reps = 1
             while True:
-                backtrack_result, final_index = execute_repetitions(
-                    input_line,
-                    current_index,
-                    part.inner,
-                    reps,
-                    node,
-                    unprocessed_part_index=unprocessed_part_index + part_index + 1
+                inside_matches, backtrack_result, final_index = (
+                    execute_repetitions(
+                        input_line,
+                        current_index,
+                        part.inner,
+                        reps,
+                        node,
+                        unprocessed_part_index=unprocessed_part_index
+                        + part_index
+                        + 1,
+                    )
                 )
-                if not backtrack_result:
-                    break
+                if not inside_matches:
+                    return False, current_index
                 if backtrack_result:
                     return True, final_index
                 reps += 1
-            return False, current_index
+
         elif isinstance(part, AST.Wildcard):
             node_matches = backtrack_Wildcard_node(
                 input_line, current_index, part
@@ -92,32 +101,37 @@ def backtrack_Concat_node(
 
 
 def execute_repetitions(
-    line: str, index_in_line: int, node: AST.Regex, reps: int, concat_node: AST.Concat, unprocessed_part_index: int = 0
-) -> tuple[bool, int]:
+    line: str,
+    index_in_line: int,
+    node: AST.Regex,
+    reps: int,
+    concat_node: AST.Concat,
+    unprocessed_part_index: int = 0,
+) -> tuple[bool, bool, int]:
     current_index = index_in_line
     for _ in range(reps):
         if isinstance(node, AST.Literal):
             node_matches = backtrack_Literal_node(line, current_index, node)
             current_index += 1
             if not node_matches:
-                return False, current_index
+                return False, False, current_index
         elif isinstance(node, AST.CharClass):
             node_matches = backtrack_CharClass_node(line, current_index, node)
             current_index += 1
             if not node_matches:
-                return False, current_index
+                return False, False, current_index
         elif isinstance(node, AST.Concat):
             node_matches, new_index = backtrack_Concat_node(
                 line, current_index, node
             )
             if not node_matches:
-                return False, current_index
+                return False, False, current_index
             current_index = new_index
         elif isinstance(node, AST.Wildcard):
             node_matches = backtrack_Wildcard_node(line, current_index, node)
             current_index += 1
             if not node_matches:
-                return False, current_index
+                return False, False, current_index
         elif isinstance(node, AST.Alternate):
             for option in node.options:
                 node_matches, new_index = backtrack_Concat_node(
@@ -126,21 +140,30 @@ def execute_repetitions(
                     AST.Concat([option]),
                 )
                 if node_matches:
-                    backtrack_result, final_index = execute_repetitions(
-                        line,
-                        new_index,
-                        node,
-                        reps - 1,
-                        concat_node,
-                        unprocessed_part_index=unprocessed_part_index
+                    inside_matches, backtrack_result, final_index = (
+                        execute_repetitions(
+                            line,
+                            new_index,
+                            node,
+                            reps - 1,
+                            concat_node,
+                            unprocessed_part_index=unprocessed_part_index,
+                        )
                     )
+                    if not inside_matches:
+                        return False, False, current_index
                     if backtrack_result:
-                        return True, final_index
-            return False, current_index
-    
-    return backtrack_Concat_node(
-        line, current_index, concat_node, unprocessed_part_index=unprocessed_part_index
+                        return inside_matches, True, final_index
+            return False, False, current_index
+
+    backtrack_result, final_index = backtrack_Concat_node(
+        line,
+        current_index,
+        concat_node,
+        unprocessed_part_index=unprocessed_part_index,
     )
+    return True, backtrack_result, final_index
+
 
 def backtrack_Wildcard_node(
     input_line: str, index_in_line: int, node: AST.Wildcard
