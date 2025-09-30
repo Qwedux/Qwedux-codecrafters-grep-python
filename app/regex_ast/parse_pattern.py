@@ -113,7 +113,7 @@ def parse_next_element(pattern: str, index: int) -> tuple[AST.Regex, int]:
 
 
 def parse_escape_sequence(pattern: str, index: int) -> tuple[AST.Regex, int]:
-    if index + 1 >= len(pattern):
+    if index >= len(pattern):
         raise RuntimeError("Pattern ends with a single backslash")
 
     char = pattern[index]
