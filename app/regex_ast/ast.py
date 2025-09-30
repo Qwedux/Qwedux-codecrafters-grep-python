@@ -54,9 +54,12 @@ class Alternate(Regex):
     Matches one of the options in (x|y|z|...)
     """
 
-    def __init__(self, options: list[Regex]):
+    def __init__(self, options: list[Concat]):
         self.options = options
 
+    def add_option(self, option: Concat):
+        self.options.append(option)
+    
     def __repr__(self) -> str:
         return f"Alternate(options={self.options.__repr__()})"
 

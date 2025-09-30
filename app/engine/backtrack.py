@@ -10,6 +10,8 @@ def backtrack_Concat_node(
     current_index = index_in_line
     for part_index, part in enumerate(node.parts[unprocessed_part_index:]):
         if isinstance(part, AST.Literal):
+            # print(input_line)
+            # print(f"Trying to match Literal {input_line[current_index]} at index {current_index} with char {part.char}")
             node_matches = backtrack_Literal_node(
                 input_line, current_index, part
             )
@@ -25,16 +27,15 @@ def backtrack_Concat_node(
                 return False, current_index
         elif isinstance(part, AST.Question):
             for reps in (0, 1):
-                node_matches, new_index = execute_repetitions(
-                    input_line, current_index, part.inner, reps
-                )
-                if not node_matches:
-                    break
-                backtrack_result, final_index = backtrack_Concat_node(
+                backtrack_result, final_index = execute_repetitions(
                     input_line,
-                    new_index,
+                    current_index,
+                    part.inner,
+                    reps,
                     node,
-                    unprocessed_part_index=unprocessed_part_index + part_index + 1,
+                    unprocessed_part_index=unprocessed_part_index
+                    + part_index
+                    + 1,
                 )
                 if backtrack_result:
                     return True, final_index
@@ -43,17 +44,16 @@ def backtrack_Concat_node(
             # Try all possible repetitions, starting from 1
             reps = 1
             while True:
-                node_matches, new_index = execute_repetitions(
-                    input_line, current_index, part.inner, reps
-                )
-                if not node_matches:
-                    break
-                backtrack_result, final_index = backtrack_Concat_node(
+                backtrack_result, final_index = execute_repetitions(
                     input_line,
-                    new_index,
+                    current_index,
+                    part.inner,
+                    reps,
                     node,
-                    unprocessed_part_index=unprocessed_part_index + part_index + 1,
+                    unprocessed_part_index=unprocessed_part_index + part_index + 1
                 )
+                if not backtrack_result:
+                    break
                 if backtrack_result:
                     return True, final_index
                 reps += 1
@@ -65,11 +65,34 @@ def backtrack_Concat_node(
             current_index += 1
             if not node_matches:
                 return False, current_index
+        elif isinstance(part, AST.Alternate):
+            # print(f"Trying to match Alternate at index {current_index} with options {part.options}")
+            for option in part.options:
+                # print(f"Alternate option {option}")
+                # print(input_line[current_index:])
+                node_matches, new_index = backtrack_Concat_node(
+                    input_line,
+                    current_index,
+                    option,
+                )
+                # print(f"Match result: {node_matches}, new index: {new_index}")
+                if node_matches:
+                    backtrack_result, final_index = backtrack_Concat_node(
+                        input_line,
+                        new_index,
+                        node,
+                        unprocessed_part_index=unprocessed_part_index
+                        + part_index
+                        + 1,
+                    )
+                    if backtrack_result:
+                        return True, final_index
+            return False, current_index
     return True, current_index
 
 
 def execute_repetitions(
-    line: str, index_in_line: int, node: AST.Regex, reps: int
+    line: str, index_in_line: int, node: AST.Regex, reps: int, concat_node: AST.Concat, unprocessed_part_index: int = 0
 ) -> tuple[bool, int]:
     current_index = index_in_line
     for _ in range(reps):
@@ -95,8 +118,29 @@ def execute_repetitions(
             current_index += 1
             if not node_matches:
                 return False, current_index
-
-    return True, current_index
+        elif isinstance(node, AST.Alternate):
+            for option in node.options:
+                node_matches, new_index = backtrack_Concat_node(
+                    line,
+                    current_index,
+                    AST.Concat([option]),
+                )
+                if node_matches:
+                    backtrack_result, final_index = execute_repetitions(
+                        line,
+                        new_index,
+                        node,
+                        reps - 1,
+                        concat_node,
+                        unprocessed_part_index=unprocessed_part_index
+                    )
+                    if backtrack_result:
+                        return True, final_index
+            return False, current_index
+    
+    return backtrack_Concat_node(
+        line, current_index, concat_node, unprocessed_part_index=unprocessed_part_index
+    )
 
 def backtrack_Wildcard_node(
     input_line: str, index_in_line: int, node: AST.Wildcard
@@ -104,6 +148,7 @@ def backtrack_Wildcard_node(
     if index_in_line >= len(input_line):
         return False
     return input_line[index_in_line] != "\n"
+
 
 def backtrack_Literal_node(
     input_line: str, index_in_line: int, node: AST.Literal

@@ -175,7 +175,7 @@ def parse_character_group_node(
 
 def parse_capture_group(
     pattern: str, index: int
-) -> tuple[AST.Concat, int]:
+) -> tuple[AST.Alternate, int]:
     """
     Parses a character group from the pattern string starting at the given index.
 
@@ -187,21 +187,30 @@ def parse_capture_group(
         tuple[AST.CharClass, int]: A tuple containing the parsed CharClass object and the index of the character after the closing ']'.
     """
 
-    node = AST.Concat([])
+    node = AST.Alternate([])
     while index < len(pattern):
         if pattern[index] == ")":
             return node, index + 1
-        element, index = parse_next_element(pattern, index)
+        current_option = AST.Concat([])
+        while index < len(pattern):
+            if pattern[index] == "|":
+                index += 1
+                break
+            if pattern[index] == ")":
+                break
+            element, index = parse_next_element(pattern, index)
 
-        # Handle postfix operators (+ and ?)
-        if index < len(pattern) and pattern[index] in "+?":
-            operator = pattern[index]
-            if operator == "+":
-                element = AST.Plus(element)
-            elif operator == "?":
-                element = AST.Question(element)
-            index += 1
+            # Handle postfix operators (+ and ?)
+            if index < len(pattern) and pattern[index] in "+?":
+                operator = pattern[index]
+                if operator == "+":
+                    element = AST.Plus(element)
+                elif operator == "?":
+                    element = AST.Question(element)
+                index += 1
 
-        node.add_part(element)
+            current_option.add_part(element)
+
+        node.add_option(current_option)
 
     raise RuntimeError("Unterminated capture group")
